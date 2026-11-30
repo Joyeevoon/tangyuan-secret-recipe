@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+<title>心动汤圆铺 · Secret Recipe</title>
+<link rel="icon" href="assets/runtime/thumb-tangyuan-pom-conductor-clay-tray-320.webp" />
+<link rel="stylesheet" href="css/style.css" />
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<div id="app" class="game-root">
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-heart"></div>
+    <div class="bg-halftone"></div>
+    <div class="bg-argyle"></div>
+    <div class="bg-checker"></div>
+    <div class="bg-script">Secret Recipe</div>
+  </div>
+
+  <canvas id="scene" class="game-interaction-layer"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+
+  <header class="topbar mobile-hud">
+    <div class="brand">
+      <span class="brand-tag">◆ 汤圆铺 ◆</span>
+      <h1><span class="script">Secret Recipe</span><span class="cn">心动汤圆铺</span></h1>
+    </div>
+    <div class="hud" id="hud">
+      <span class="hud-day" id="hudDay">DAY 1</span>
+      <span class="hud-coin"><img src="assets/runtime/icon-coin-heart-topping-200.webp" alt="金币"><b id="hudCoins">0</b><i>/<em id="hudGoal">30</em></i><span class="hud-bar"><i id="hudGoalBar"></i></span></span>
+      <span class="hud-cust">客人 <b id="hudCust">0/0</b></span>
+      <span class="hud-combo hidden" id="hudCombo"><b id="hudComboN">连击 ×1</b><span class="hud-bar"><i id="hudComboBar"></i></span></span>
+    </div>
+    <div class="top-actions">
+      <button id="btnRoster" class="chip" type="button">图鉴</button>
+      <button id="btnHelp" class="chip" type="button">玩法</button>
+      <button id="btnMute" class="chip" type="button">声音 开</button>
+    </div>
+  </header>
+
+  <div id="tip" class="tip"><span class="tip-step" id="tipStep">1</span><span id="tipText">载入中…</span></div>
+
+  <div id="counter" class="counter" aria-label="客人柜台"></div>
+
+  <div class="controls mobile-hud" id="controls">
+    <button id="btnFire" class="ctl ctl-fire" type="button"><span class="ctl-k" id="fireSub">水温 25°</span><b id="fireLabel">开火</b></button>
+    <button id="btnCold" class="ctl" type="button"><span class="ctl-k" id="coldSub">点水</span><b>加冷水</b></button>
+    <button id="btnDump" class="ctl ctl-dump" type="button"><span class="ctl-k">做错了</span><b>倒掉碗里的</b></button>
+  </div>
+
+  <nav class="tray mobile-hud" id="tray">
+    <div class="extras" id="extras"></div>
+    <div class="tray-scroll" id="trayList"></div>
+  </nav>
+
+  <!-- 开店首页：选择营业日 -->
+  <section id="title" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet title-sheet">
+      <div class="sheet-head"><span class="label-black">心动汤圆铺</span><span class="script">Secret Recipe</span></div>
+      <h2>经营五天，做一碗会回弹的汤圆</h2>
+      <p class="lead">客人会按订单点汤圆：煮熟、淋酱、撒料，再端给 TA。每天来新客人，每两天上新汤圆。</p>
+      <div class="days" id="dayList"></div>
+      <div class="title-actions">
+        <button id="btnRosterT" class="btn ghost" type="button">顾客图鉴</button>
+        <button id="btnGo" class="btn red" type="button">开始营业</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 每天开门前的说明卡 -->
+  <section id="dayCard" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet day-sheet">
+      <div class="day-head"><span class="script">Day</span><b id="dcNum">1</b><div><h2 id="dcTitle"></h2><p id="dcSub"></p></div></div>
+      <div class="dc-block"><span class="label-black">今日新客人</span><div id="dcCust" class="dc-row"></div></div>
+      <div class="dc-block" id="dcMenuWrap"><span class="label-black">今日上新</span><div id="dcMenu" class="dc-row"></div></div>
+      <div class="dc-block"><span class="label-black">今天要记住</span><ol id="dcRules" class="steps"></ol></div>
+      <p class="dc-goal">目标 <b id="dcGoal">0</b> 金币 · 客人 <b id="dcCount">0</b> 位 · <span id="dcMystery"></span></p>
+      <button id="btnOpenShop" class="btn red wide" type="button">开门营业</button>
+    </div>
+  </section>
+
+  <!-- 打烊结算 -->
+  <section id="dayResult" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet result-sheet">
+      <div class="sheet-head"><span class="label-black">打烊啦</span><span class="script" id="drScript">Sweet Day</span></div>
+      <h2 id="drTitle">Day 1 营业成功</h2>
+      <div class="dr-stars" id="drStars"></div>
+      <ul class="dr-list" id="drList"></ul>
+      <p class="dr-note" id="drNote"></p>
+      <div class="dc-block" id="drNextWrap"><span class="label-black">明天解锁</span><div id="drNext" class="dc-row"></div></div>
+      <div class="sheet-actions">
+        <button id="btnRetry" class="btn ghost" type="button">再营业一次</button>
+        <button id="btnNext" class="btn red" type="button">下一天</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 顾客图鉴 -->
+  <section id="roster" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet roster-sheet">
+      <div class="sheet-head"><span class="label-black">图鉴</span><span class="script">Guest Book</span><span class="roster-count" id="rosterCount"></span><button id="rosterClose" class="x" type="button" aria-label="关闭">×</button></div>
+      <div class="seg roster-tabs" id="rosterTabs"><button type="button" data-tab="cust" class="on">顾客</button><button type="button" data-tab="menu">汤圆与配料</button></div>
+      <div id="rosterGrid" class="roster-grid"></div>
+    </div>
+  </section>
+
+  <!-- 玩法 -->
+  <section id="intro" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet intro-sheet">
+      <div class="sheet-head"><span class="label-black">玩法介绍</span><span class="script">How to run the shop</span></div>
+      <h2>五天，经营一家心动汤圆铺</h2>
+      <ol class="steps">
+        <li><b>看订单</b><span>客人坐到柜台，卡片上画着 TA 要的汤圆、颗数和配料；下面的耐心条走完，TA 会生气离开。</span></li>
+        <li><b>烧水下锅</b><span>点「开火」把水烧开，再在托盘里点对应的汤圆下锅，可以一次煮好几颗。</span></li>
+        <li><b>看准火候</b><span>生汤圆先沉底，<em>浮起来、亮晶晶</em>就熟了，头顶圆环转满即可捞。煮过头会掉色，客人给的钱更少。</span></li>
+        <li><b>捞进碗</b><span>点熟了的汤圆，客人要的会落进上菜碗；需要的话点下方的酱料、配料，再点一次可以取消。</span></li>
+        <li><b>备用盘</b><span>Day 2 起有备用盘（Day 2 一个、Day 3 两个、Day 4 起三个），每个装 2 颗。暂时用不上的熟汤圆会自动放上去，不会再煮过头；点盘里的汤圆就送进碗。</span></li>
+        <li><b>垃圾桶</b><span>煮错、煮坏的汤圆，按住拖进垃圾桶就扔掉；「倒掉碗里的」会把碗清空。</span></li>
+        <li><b>端上桌</b><span>碗里对上订单时，客人卡片会亮起「点我上桌」，点它就端过去。越快上桌，小费越多。</span></li>
+        <li><b>一天天解锁</b><span>每天来新客人，每两天上新汤圆；达到当天的金币目标就能开下一天。神秘客户斯科特每天有 60% 的概率出现。</span></li>
+        <li><b>连击</b><span>上一单完成后 15 秒内再完成下一单，就会连击：第 2 连 +4 金币，每多一连再多 +4，最多 +16。顶部的连击条走完或有客人生气离开，连击就断了。</span></li>
+        <li><b>捏一捏</b><span>汤圆按住不动能捏扁，拖起来会被拉长，点碗里的汤圆心情 +1。</span></li>
+      </ol>
+      <p class="intro-upload">托盘最右边的 <b>＋ 我的汤圆</b>：上传自己的角色图，自动抠图包成汤圆，可以端给斯科特的「店长推荐」。</p>
+      <button id="btnIntroOk" class="btn red wide" type="button">知道了</button>
+    </div>
+  </section>
+
+  <!-- 上传 + 抠图 -->
+  <section id="maker" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="sheet maker-sheet">
+      <div class="sheet-head"><span class="label-black">包一颗我的汤圆</span><span class="script">Your Recipe</span><button id="makerClose" class="x" type="button" aria-label="关闭">×</button></div>
+      <div class="maker-body">
+        <div class="maker-stage">
+          <div id="dropZone" class="drop-zone">
+            <p><b>点这里选图</b>，或把图片拖进来</p>
+            <p class="muted">建议角色居中、背景干净；已经抠好的透明 PNG 会直接使用</p>
+            <input id="fileInput" type="file" accept="image/*" />
+          </div>
+          <canvas id="cutCanvas" class="cut-canvas hidden"></canvas>
+        </div>
+        <div class="maker-side">
+          <div class="field">
+            <label>抠图方式</label>
+            <div class="seg" id="cutMode">
+              <button type="button" data-mode="auto" class="on">自动抠图</button>
+              <button type="button" data-mode="keep">保留原图</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>背景容差 <b id="tolVal">32</b></label>
+            <input id="tol" type="range" min="4" max="90" value="32" />
+          </div>
+          <div class="field">
+            <label>手动修边</label>
+            <div class="seg" id="brushMode">
+              <button type="button" data-brush="none" class="on">不刷</button>
+              <button type="button" data-brush="erase">擦除</button>
+              <button type="button" data-brush="restore">恢复</button>
+            </div>
+            <input id="brushSize" type="range" min="6" max="60" value="22" />
+          </div>
+          <div class="field">
+            <label>汤圆皮</label>
+            <div class="swatches" id="skinSwatches">
+              <button type="button" data-skin="#f7f3ec" class="on" title="白玉"><i style="background:#f7f3ec"></i>白玉</button>
+              <button type="button" data-skin="#f6d3d8" title="草莓"><i style="background:#f6d3d8"></i>草莓</button>
+              <button type="button" data-skin="#d9e7c9" title="抹茶"><i style="background:#d9e7c9"></i>抹茶</button>
+              <button type="button" data-skin="#ddd0ec" title="芋泥"><i style="background:#ddd0ec"></i>芋泥</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>名字</label>
+            <input id="makerName" type="text" maxlength="8" placeholder="比如：我家崽崽" />
+          </div>
+          <button id="makerOk" class="btn red wide" type="button" disabled>包成汤圆</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="loading" class="loading">
+    <div class="loading-heart"></div>
+    <p>正在揉汤圆… <b id="loadPct">0%</b></p>
+  </div>
+  <div id="toast" class="toast"></div>
+  <div id="rotate" class="rotate-hint" role="alert"><div class="rotate-phone"><i></i></div><b>请把手机横过来</b><span>心动汤圆铺在手机上横屏玩，画面更大更好操作</span></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* Chrome 61 baseline layer for the mini-tool build (Android 8.1 WebView). */
+@supports not (padding-top: env(safe-area-inset-top, 0px)) {
+  :root { --safe-area-inset-top: 0px; --safe-area-inset-right: 0px; --safe-area-inset-bottom: 0px; --safe-area-inset-left: 0px; }
+}
+@supports not (width: min(1px, 2px)) {
+  .tip { max-width: 92vw; }
+  .bg-script { font-size: 14vw; }
+  .intro-sheet { width: 560px; max-width: 100%; }
+  .maker-sheet { width: 760px; max-width: 100%; }
+  .title-sheet { width: 640px; max-width: 100%; }
+  .day-sheet { width: 620px; max-width: 100%; }
+  .result-sheet { width: 540px; max-width: 100%; }
+  .roster-sheet { width: 880px; max-width: 100%; }
+}
+.bg-checker { background-color: #f6dde0; }
+.maker-stage { background-color: #f1ece5; }
